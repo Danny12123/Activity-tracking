@@ -2,6 +2,22 @@
 
 @section('content')
 <div class="container-fluid px-4">
+    <!-- Success/Error Messages -->
+    @if(session('success'))
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle me-2"></i>
+            {{ session('success') }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    @endif
+
+    @if(session('error'))
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-circle me-2"></i>
+            {{ session('error') }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    @endif
     <!-- Header Section -->
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
@@ -267,11 +283,43 @@
         var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
             return new bootstrap.Tooltip(tooltipTriggerEl)
         });
+        // Handle form submission with AJAX to provide better feedback
+        const updateForm = document.getElementById('updateStatusForm');
+        if (updateForm) {
+            updateForm.addEventListener('submit', function(e) {
+                // show a loading state
+                const submitBtn = this.querySelector('button[type="submit"]');
+                submitBtn.innerHTML = '<i class="bi bi-arrow-repeat spinner"></i> Updating...';
+                submitBtn.disabled = true;
+            });
+        }
+
+        // Check for success message and reload if needed
+        @if(session('success'))
+            // Reload the page after a short delay to show updated data
+            setTimeout(() => {
+                window.location.reload();
+            }, 1000);
+        @endif
+    });
+    // Listen for when modal is hidden and reload page
+    document.getElementById('updateModal').addEventListener('hidden.bs.modal', function () {
+        // Check if we should reload (after a successful update)
+        @if(session('success'))
+            window.location.reload();
+        @endif
     });
 </script>
 @endpush
 
 <style>
+     .spinner {
+        animation: spin 1s linear infinite;
+    }
+    @keyframes spin {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+    }
     .card {
         border-radius: 12px;
         transition: transform 0.2s ease, box-shadow 0.2s ease;

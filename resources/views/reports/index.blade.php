@@ -100,6 +100,7 @@
                             </div>
                         </div>
                         @endforeach
+
                         
                         <!-- Additional Stats -->
                         <div class="col-md-3 col-6 mb-3">
@@ -109,6 +110,18 @@
                                     <p class="mb-0 small">
                                         <i class="bi bi-activity me-1"></i>
                                         Total Updates
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-3 col-6 mb-3">
+                            <div class="card border-0 bg-gradient-info text-white shadow">
+                                <div class="card-body text-center p-4">
+                                    <div class="display-5 fw-bold">{{ $allActivities->count() }}</div>
+                                    <p class="mb-0 small">
+                                        <i class="bi bi-clipboard-check me-1"></i>
+                                        Total Activities
                                     </p>
                                 </div>
                             </div>
@@ -125,7 +138,7 @@
                 <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
                     <h5 class="card-title mb-0 text-primary">
                         <i class="bi bi-list-check me-2"></i>
-                        Detailed Activity Report
+                        Complete Activity Report
                         <small class="text-muted ms-2">
                             ({{ $validated['start_date'] }} to {{ $validated['end_date'] }})
                         </small>
@@ -140,88 +153,186 @@
                     </div>
                 </div>
                 <div class="card-body p-0">
-                    @if($updates->count() > 0)
-                    <div class="table-responsive">
-                        <table class="table table-hover align-middle mb-0">
-                            <thead class="table-light">
-                                <tr>
-                                    <th class="ps-4">Date & Time</th>
-                                    <th>Activity</th>
-                                    <th>Status</th>
-                                    <th>Remarks</th>
-                                    <th>SMS Metrics</th>
-                                    <th>Team Member</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach($updates as $update)
-                                <tr class="border-bottom">
-                                    <td class="ps-4">
-                                        <div class="text-nowrap">{{ $update->created_at->format('M j, Y') }}</div>
-                                        <small class="text-muted">{{ $update->created_at->format('h:i A') }}</small>
-                                    </td>
-                                    <td>
-                                        <div class="fw-semibold">{{ $update->activity->title }}</div>
-                                        <small class="text-muted">{{ Str::limit($update->activity->description, 40) }}</small>
-                                    </td>
-                                    <td>
-                                        <span class="badge rounded-pill bg-{{ $update->status == 'done' ? 'success' : 'warning' }} p-2">
-                                            <i class="bi bi-{{ $update->status == 'done' ? 'check-circle' : 'clock' }} me-1"></i>
-                                            {{ ucfirst($update->status) }}
-                                        </span>
-                                    </td>
-                                    <td>
-                                        @if($update->remark)
-                                        <span class="text-truncate d-inline-block" style="max-width: 200px;" 
-                                              data-bs-toggle="tooltip" title="{{ $update->remark }}">
-                                            {{ Str::limit($update->remark, 50) }}
-                                        </span>
-                                        @else
-                                        <span class="text-muted">No remarks</span>
-                                        @endif
-                                    </td>
-                                    <td>
-                                        @if($update->sms_count || $update->log_sms_count)
-                                        <div class="d-flex gap-3">
-                                            @if($update->sms_count)
-                                            <div>
-                                                <small class="text-muted d-block">SMS</small>
-                                                <span class="fw-bold text-primary">{{ $update->sms_count }}</span>
-                                            </div>
-                                            @endif
-                                            @if($update->log_sms_count)
-                                            <div>
-                                                <small class="text-muted d-block">Log</small>
-                                                <span class="fw-bold text-info">{{ $update->log_sms_count }}</span>
-                                            </div>
-                                            @endif
-                                        </div>
-                                        @else
-                                        <span class="text-muted">N/A</span>
-                                        @endif
-                                    </td>
-                                    <td>
-                                        <div class="d-flex align-items-center">
-                                            <div class="bg-primary rounded-circle d-flex align-items-center justify-content-center me-2" 
-                                                 style="width: 32px; height: 32px;">
-                                                <span class="text-white fw-bold">{{ substr($update->user->name, 0, 1) }}</span>
-                                            </div>
-                                            <div>
-                                                <div class="fw-semibold">{{ $update->user->name }}</div>
-                                                <small class="text-muted">{{ $update->user->position ?? 'Team Member' }}</small>
-                                            </div>
-                                        </div>
-                                    </td>
-                                </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
+                    <!-- Tabs for different views -->
+                    <ul class="nav nav-tabs" id="reportTabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="updates-tab" data-bs-toggle="tab" data-bs-target="#updates" type="button" role="tab">
+                                <i class="bi bi-clock-history me-1"></i>Activity Updates
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="activities-tab" data-bs-toggle="tab" data-bs-target="#activities" type="button" role="tab">
+                                <i class="bi bi-clipboard-check me-1"></i>All Activities
+                            </button>
+                        </li>
+                    </ul>
+
+                    <div class="tab-content p-4">
+                        <!-- Updates Tab -->
+                        <div class="tab-pane fade show active" id="updates" role="tabpanel">
+                            @if($updates->count() > 0)
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle mb-0">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th class="ps-4">Date & Time</th>
+                                            <th>Activity</th>
+                                            <th>Status</th>
+                                            <th>Remarks</th>
+                                            <th>SMS Metrics</th>
+                                            <th>Team Member</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach($updates as $update)
+                                        <tr class="border-bottom">
+                                            <td class="ps-4">
+                                                <div class="text-nowrap">{{ $update->created_at->format('M j, Y') }}</div>
+                                                <small class="text-muted">{{ $update->created_at->format('h:i A') }}</small>
+                                            </td>
+                                            <td>
+                                                <div class="fw-semibold">{{ $update->activity->title }}</div>
+                                                <small class="text-muted">{{ Str::limit($update->activity->description, 40) }}</small>
+                                            </td>
+                                            <td>
+                                                <span class="badge rounded-pill bg-{{ $update->status == 'done' ? 'success' : 'warning' }} p-2">
+                                                    <i class="bi bi-{{ $update->status == 'done' ? 'check-circle' : 'clock' }} me-1"></i>
+                                                    {{ ucfirst($update->status) }}
+                                                </span>
+                                            </td>
+                                            <td>
+                                                @if($update->remark)
+                                                <span class="text-truncate d-inline-block" style="max-width: 200px;" 
+                                                    data-bs-toggle="tooltip" title="{{ $update->remark }}">
+                                                    {{ Str::limit($update->remark, 50) }}
+                                                </span>
+                                                @else
+                                                <span class="text-muted">No remarks</span>
+                                                @endif
+                                            </td>
+                                            <td>
+                                                @if($update->sms_count || $update->log_sms_count)
+                                                <div class="d-flex gap-3">
+                                                    @if($update->sms_count)
+                                                    <div>
+                                                        <small class="text-muted d-block">SMS</small>
+                                                        <span class="fw-bold text-primary">{{ $update->sms_count }}</span>
+                                                    </div>
+                                                    @endif
+                                                    @if($update->log_sms_count)
+                                                    <div>
+                                                        <small class="text-muted d-block">Log</small>
+                                                        <span class="fw-bold text-info">{{ $update->log_sms_count }}</span>
+                                                    </div>
+                                                    @endif
+                                                </div>
+                                                @else
+                                                <span class="text-muted">N/A</span>
+                                                @endif
+                                            </td>
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    <div class="bg-primary rounded-circle d-flex align-items-center justify-content-center me-2" 
+                                                        style="width: 32px; height: 32px;">
+                                                        <span class="text-white fw-bold">{{ substr($update->user->name, 0, 1) }}</span>
+                                                    </div>
+                                                    <div>
+                                                        <div class="fw-semibold">{{ $update->user->name }}</div>
+                                                        <small class="text-muted">{{ $update->user->position ?? 'Team Member' }}</small>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        @endforeach
+                                    </tbody>
+                                </table>
+                            </div>
+                            @else
+                            <div class="text-center py-5">
+                                <i class="bi bi-search display-4 text-muted"></i>
+                                <p class="text-muted mt-3">No activity updates found for the selected date range</p>
+                            </div>
+                            @endif
+                        </div>
+
+                        <!-- All Activities Tab -->
+                        <div class="tab-pane fade" id="activities" role="tabpanel">
+                            @if(isset($allActivities) && $allActivities->count() > 0)
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle mb-0">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th class="ps-4">Activity</th>
+                                            <th>Description</th>
+                                            <th>Current Status</th>
+                                            <th>Updates in Period</th>
+                                            <th>Last Update</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach($allActivities as $activity)
+                                        @php 
+                                            $periodUpdates = $activity->updates;
+                                            $latestUpdate = $activity->latestUpdate;
+                                        @endphp
+                                        <tr class="border-bottom">
+                                            <td class="ps-4 fw-semibold">{{ $activity->title }}</td>
+                                            <td>
+                                                <span class="text-truncate d-inline-block" style="max-width: 200px;" 
+                                                    data-bs-toggle="tooltip" title="{{ $activity->description }}">
+                                                    {{ $activity->description ? Str::limit($activity->description, 50) : 'No description' }}
+                                                </span>
+                                            </td>
+                                            <td>
+                                                @if($latestUpdate)
+                                                    <span class="badge rounded-pill bg-{{ $latestUpdate->status == 'done' ? 'success' : 'warning' }} p-2">
+                                                        <i class="bi bi-{{ $latestUpdate->status == 'done' ? 'check-circle' : 'clock' }} me-1"></i>
+                                                        {{ ucfirst($latestUpdate->status) }}
+                                                    </span>
+                                                @else
+                                                    <span class="badge rounded-pill bg-secondary p-2">
+                                                        <i class="bi bi-dash-circle me-1"></i>
+                                                        Not Started
+                                                    </span>
+                                                @endif
+                                            </td>
+                                            <td>
+                                                <span class="fw-semibold {{ $periodUpdates->count() > 0 ? 'text-success' : 'text-muted' }}">
+                                                    {{ $periodUpdates->count() }} updates
+                                                </span>
+                                            </td>
+                                            <td>
+                                                @if($latestUpdate)
+                                                    <small class="text-muted">
+                                                        {{ $latestUpdate->created_at->format('M j, Y') }}<br>
+                                                        <span class="text-primary">{{ $latestUpdate->user->name }}</span>
+                                                    </small>
+                                                @else
+                                                    <span class="text-muted">Never updated</span>
+                                                @endif
+                                            </td>
+                                            
+                                        </tr>
+                                        @endforeach
+                                    </tbody>
+                                </table>
+                            </div>
+                            @else
+                            <div class="text-center py-5">
+                                <i class="bi bi-inbox display-4 text-muted"></i>
+                                <p class="text-muted mt-3">No activities found</p>
+                                <a href="{{ route('activities.create') }}" class="btn btn-primary mt-2">
+                                    <i class="bi bi-plus-circle me-2"></i>Create New Activity
+                                </a>
+                            </div>
+                            @endif
+                        </div>
                     </div>
                     
-                    <!-- Pagination (if needed) -->
+                    <!-- Export buttons -->
                     <div class="d-flex justify-content-between align-items-center p-4 border-top">
                         <div class="text-muted">
-                            Showing {{ $updates->count() }} records
+                            Showing {{ $updates->count() }} updates across {{ $allActivities->count() }} activities
                         </div>
                         <div class="btn-group">
                             <button class="btn btn-outline-primary" onclick="window.print()">
@@ -232,15 +343,6 @@
                             </button>
                         </div>
                     </div>
-                    @else
-                    <div class="text-center py-5">
-                        <i class="bi bi-search display-4 text-muted"></i>
-                        <p class="text-muted mt-3">No activity updates found for the selected date range</p>
-                        <button class="btn btn-primary mt-2" onclick="setDateRange('today')">
-                            <i class="bi bi-calendar-check me-1"></i>View Today's Activities
-                        </button>
-                    </div>
-                    @endif
                 </div>
             </div>
         </div>
@@ -254,14 +356,6 @@
                     <i class="bi bi-graph-up display-4 text-muted"></i>
                     <h4 class="text-muted mt-3">Generate Your First Report</h4>
                     <p class="text-muted">Select a date range and click "Generate Report" to view activity analytics</p>
-                    <!-- <div class="mt-4">
-                        <button class="btn btn-primary me-2" onclick="setDateRange('today')">
-                            <i class="bi bi-calendar-check me-1"></i>View Today's Report
-                        </button>
-                        <button class="btn btn-outline-primary" onclick="setDateRange('this_week')">
-                            <i class="bi bi-calendar-week me-1"></i>View This Week's Report
-                        </button>
-                    </div> -->
                 </div>
             </div>
         </div>
@@ -271,6 +365,13 @@
 
 @push('scripts')
 <script>
+    document.addEventListener('DOMContentLoaded', function() {
+    // Tab functionality
+    const triggerTabList = [].slice.call(document.querySelectorAll('#reportTabs button'));
+    triggerTabList.forEach(function (triggerEl) {
+        new bootstrap.Tab(triggerEl);
+    });
+
 function setDateRange(range) {
     const today = new Date();
     let startDate, endDate;

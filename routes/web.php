@@ -22,15 +22,12 @@ Route::middleware(['auth'])->group(function () {
     // Activities
     Route::resource('activities', ActivityController::class);
     Route::post('activities/{activity}/update-status', [ActivityController::class, 'updateStatus'])
-         ->name('activities.update-status');
+        ->name('activities.update-status');
     
     // Reports
     Route::get('reports', [ReportController::class, 'index'])->name('reports.index');
     Route::post('reports/generate', [ReportController::class, 'generate'])->name('reports.generate');
     
-    // Profile
-    Route::get('profile', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::put('profile', [ProfileController::class, 'update'])->name('profile.update');
 });
 
 Route::post('/', function () {

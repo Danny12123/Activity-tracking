@@ -6,6 +6,7 @@ use App\Models\Activity;
 use App\Models\ActivityUpdate;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 
 class ActivityController extends Controller
 {
@@ -67,11 +68,28 @@ class ActivityController extends Controller
 
             \Log::info('Activity update created successfully');
 
+            // Check if it's an AJAX request
+            if ($request->ajax()) {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Activity status updated successfully.'
+                ]);
+            }
+
             return redirect()->route('dashboard')
                 ->with('success', 'Activity status updated successfully.');
 
         } catch (\Exception $e) {
             \Log::error('Error updating activity: ' . $e->getMessage());
+            
+            // Check if it's an AJAX request
+            if ($request->ajax()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Error updating activity: ' . $e->getMessage()
+                ], 500);
+            }
+
             return redirect()->route('dashboard')
                 ->with('error', 'Error updating activity: ' . $e->getMessage());
         }

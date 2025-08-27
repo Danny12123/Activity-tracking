@@ -277,42 +277,65 @@
         document.getElementById('updateStatusForm').reset();
     }
     
-    // Initialize tooltips
+    // Initialize tooltips and form handling
     document.addEventListener('DOMContentLoaded', function() {
-        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+        // Initialize Bootstrap tooltips
+        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
         var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
-            return new bootstrap.Tooltip(tooltipTriggerEl)
+            return new bootstrap.Tooltip(tooltipTriggerEl);
         });
-        // Handle form submission with AJAX to provide better feedback
+
+        // Handle form submission
         const updateForm = document.getElementById('updateStatusForm');
         if (updateForm) {
             updateForm.addEventListener('submit', function(e) {
-                // show a loading state
+                // Show loading state
                 const submitBtn = this.querySelector('button[type="submit"]');
-                submitBtn.innerHTML = '<i class="bi bi-arrow-repeat spinner"></i> Updating...';
+                const originalText = submitBtn.innerHTML;
+                submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Saving...';
                 submitBtn.disabled = true;
             });
         }
 
-        // Check for success message and reload if needed
+        // Check for success message on page load
         @if(session('success'))
-            // Reload the page after a short delay to show updated data
+            // Close any open modals
+            const updateModal = document.getElementById('updateModal');
+            if (updateModal) {
+                const modal = bootstrap.Modal.getInstance(updateModal);
+                if (modal) {
+                    modal.hide();
+                }
+            }
+            
+            // Remove the success message after 3 seconds
             setTimeout(() => {
-                window.location.reload();
-            }, 1000);
+                const alert = document.querySelector('.alert-success');
+                if (alert) {
+                    alert.remove();
+                }
+            }, 3000);
         @endif
     });
-    // Listen for when modal is hidden and reload page
+
     document.getElementById('updateModal').addEventListener('hidden.bs.modal', function () {
-        // Check if we should reload (after a successful update)
-        @if(session('success'))
-            window.location.reload();
-        @endif
+        // Small delay to ensure the form submission has processed
+        setTimeout(() => {
+            @if(session('success'))
+                window.location.reload(true); 
+            @endif
+        }, 100);
     });
 </script>
 @endpush
 
+
+
 <style>
+    .spinner-border-sm {
+        width: 1rem;
+        height: 1rem;
+    }
      .spinner {
         animation: spin 1s linear infinite;
     }

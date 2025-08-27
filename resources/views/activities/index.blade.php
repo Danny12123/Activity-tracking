@@ -286,16 +286,16 @@
         });
 
         // Handle form submission
-        const updateForm = document.getElementById('updateStatusForm');
-        if (updateForm) {
-            updateForm.addEventListener('submit', function(e) {
-                // Show loading state
-                const submitBtn = this.querySelector('button[type="submit"]');
-                const originalText = submitBtn.innerHTML;
-                submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Saving...';
-                submitBtn.disabled = true;
-            });
-        }
+        // const updateForm = document.getElementById('updateStatusForm');
+        // if (updateForm) {
+        //     updateForm.addEventListener('submit', function(e) {
+        //         // Show loading state
+        //         const submitBtn = this.querySelector('button[type="submit"]');
+        //         const originalText = submitBtn.innerHTML;
+        //         submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Saving...';
+        //         submitBtn.disabled = true;
+        //     });
+        // }
 
         // Check for success message on page load
         @if(session('success'))
@@ -316,15 +316,6 @@
                 }
             }, 3000);
         @endif
-    });
-
-    document.getElementById('updateModal').addEventListener('hidden.bs.modal', function () {
-        // Small delay to ensure the form submission has processed
-        setTimeout(() => {
-            @if(session('success'))
-                window.location.reload(true); 
-            @endif
-        }, 100);
     });
 </script>
 @endpush

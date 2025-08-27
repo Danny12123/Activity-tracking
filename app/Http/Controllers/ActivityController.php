@@ -45,53 +45,28 @@ class ActivityController extends Controller
 
     public function updateStatus(Request $request, Activity $activity)
     {
+        
         \Log::info('Update status called for activity: ' . $activity->id);
         \Log::info('Request data: ', $request->all());
         
-        try {
-            $validated = $request->validate([
-                'status' => 'required|in:done,pending',
-                'remark' => 'nullable|string',
-                'sms_count' => 'nullable|integer',
-                'log_sms_count' => 'nullable|integer'
-            ]);
+        $validated = $request->validate([
+            'status' => 'required|in:done,pending',
+            'remark' => 'nullable|string',
+            'sms_count' => 'nullable|integer',
+            'log_sms_count' => 'nullable|integer'
+        ]);
 
-            // Create a new activity update
-            ActivityUpdate::create([
-                'activity_id' => $activity->id,
-                'user_id' => Auth::id(),
-                'status' => $validated['status'],
-                'remark' => $validated['remark'] ?? $activity->default_remark,
-                'sms_count' => $validated['sms_count'] ?? null,
-                'log_sms_count' => $validated['log_sms_count'] ?? null
-            ]);
+        // Create a new activity update
+        ActivityUpdate::create([
+            'activity_id' => $activity->id,
+            'user_id' => Auth::id(),
+            'status' => $validated['status'],
+            'remark' => $validated['remark'] ?? $activity->default_remark,
+            'sms_count' => $validated['sms_count'] ?? null,
+            'log_sms_count' => $validated['log_sms_count'] ?? null
+        ]);
 
-            \Log::info('Activity update created successfully');
-
-            // Check if it's an AJAX request
-            if ($request->ajax()) {
-                return response()->json([
-                    'success' => true,
-                    'message' => 'Activity status updated successfully.'
-                ]);
-            }
-
-            return redirect()->route('dashboard')
-                ->with('success', 'Activity status updated successfully.');
-
-        } catch (\Exception $e) {
-            \Log::error('Error updating activity: ' . $e->getMessage());
-            
-            // Check if it's an AJAX request
-            if ($request->ajax()) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Error updating activity: ' . $e->getMessage()
-                ], 500);
-            }
-
-            return redirect()->route('dashboard')
-                ->with('error', 'Error updating activity: ' . $e->getMessage());
-        }
+        return redirect()->route('dashboard')
+            ->with('success', 'Activity status updated successfully.');
     }
 }

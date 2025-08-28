@@ -21,8 +21,9 @@ Route::middleware(['auth'])->group(function () {
     
     // Activities
     Route::resource('activities', ActivityController::class);
-    Route::post('activities/{activity}/update-status', [ActivityController::class, 'updateStatus'])
-        ->name('activities.update-status');
+    Route::post('/activities/{activity}/update-status', [ActivityController::class, 'updateStatus'])
+         ->name('activities.update-status');
+
     
     // Reports
     Route::get('reports', [ReportController::class, 'index'])->name('reports.index');

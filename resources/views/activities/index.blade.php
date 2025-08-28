@@ -87,12 +87,14 @@
                                                 @endif
                                             </td>
                                             <td class="text-end pe-4">
-                                                <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3" 
-                                                    data-bs-toggle="modal" data-bs-target="#updateModal"
-                                                    data-activity-id="{{ $activity->id }}"
-                                                    data-activity-title="{{ $activity->title }}"
-                                                    onclick="setFormAction({{ $activity->id }}, '{{ $activity->title }}')">
-                                                    <i class="bi bi-pencil-square me-1"></i>Update
+                                                <button class="btn btn-sm btn-primary"
+                                                    onclick="setFormAction('{{ $activity->id }}', '{{ $activity->title }}',
+                                                        '{{ $activity->latestUpdate->status ?? 'pending' }}',
+                                                        '{{ $activity->latestUpdate->remark ?? '' }}',
+                                                        '{{ $activity->latestUpdate->sms_count ?? '' }}',
+                                                        '{{ $activity->latestUpdate->log_sms_count ?? '' }}')"
+                                                    data-bs-toggle="modal" data-bs-target="#updateModal">
+                                                    Update
                                                 </button>
                                             </td>
                                         </tr>
@@ -215,7 +217,7 @@
                 <h5 class="modal-title text-primary">Update Activity Status</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
-            <form id="updateStatusForm" method="POST">
+            <form id="updateStatusForm" method="POST" action="{{ route('activities.update-status', $activity->id) }}">
                 @csrf
                 <div class="modal-body">
                     <h6 id="activityTitle" class="text-muted mb-3"></h6>
@@ -269,13 +271,17 @@
 
 @push('scripts')
 <script>
-    function setFormAction(activityId, activityTitle) {
-        document.getElementById('activityTitle').textContent = activityTitle;
-        document.getElementById('updateStatusForm').action = '/activities/' + activityId + '/update-status';
-        
-        // Reset form when opening modal
-        document.getElementById('updateStatusForm').reset();
-    }
+    function setFormAction(activityId, activityTitle, status = 'pending', remark = '', smsCount = '', logSmsCount = '') {
+    document.getElementById('activityTitle').textContent = activityTitle;
+    document.getElementById('updateStatusForm').action = '/activities/' + activityId + '/update-status';
+
+    // Prefill fields with current values
+    document.querySelector('#updateStatusForm select[name="status"]').value = status;
+    document.querySelector('#updateStatusForm textarea[name="remark"]').value = remark ?? '';
+    document.querySelector('#updateStatusForm input[name="sms_count"]').value = smsCount ?? '';
+    document.querySelector('#updateStatusForm input[name="log_sms_count"]').value = logSmsCount ?? '';
+}
+
     
     // Initialize tooltips and form handling
     document.addEventListener('DOMContentLoaded', function() {
@@ -284,18 +290,6 @@
         var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
             return new bootstrap.Tooltip(tooltipTriggerEl);
         });
-
-        // Handle form submission
-        // const updateForm = document.getElementById('updateStatusForm');
-        // if (updateForm) {
-        //     updateForm.addEventListener('submit', function(e) {
-        //         // Show loading state
-        //         const submitBtn = this.querySelector('button[type="submit"]');
-        //         const originalText = submitBtn.innerHTML;
-        //         submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Saving...';
-        //         submitBtn.disabled = true;
-        //     });
-        // }
 
         // Check for success message on page load
         @if(session('success'))

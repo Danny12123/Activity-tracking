@@ -42,13 +42,11 @@ class ActivityController extends Controller
         return redirect()->route('dashboard')
             ->with('success', 'Activity created successfully.');
     }
-
     public function updateStatus(Request $request, Activity $activity)
     {
-        
         \Log::info('Update status called for activity: ' . $activity->id);
         \Log::info('Request data: ', $request->all());
-        
+
         $validated = $request->validate([
             'status' => 'required|in:done,pending',
             'remark' => 'nullable|string',
@@ -56,17 +54,23 @@ class ActivityController extends Controller
             'log_sms_count' => 'nullable|integer'
         ]);
 
-        // Create a new activity update
-        ActivityUpdate::create([
+        // Create or update manually
+        $update = ActivityUpdate::firstOrNew([
             'activity_id' => $activity->id,
             'user_id' => Auth::id(),
-            'status' => $validated['status'],
-            'remark' => $validated['remark'] ?? $activity->default_remark,
-            'sms_count' => $validated['sms_count'] ?? null,
-            'log_sms_count' => $validated['log_sms_count'] ?? null
         ]);
+
+        $update->status = $validated['status'];
+        $update->remark = $validated['remark'] ?? $activity->default_remark;
+        $update->sms_count = $validated['sms_count'] ?? $update->sms_count;
+        $update->log_sms_count = $validated['log_sms_count'] ?? $update->log_sms_count;
+
+        $update->save();
+
+        \Log::info('Saved update: ', $update->toArray());
 
         return redirect()->route('dashboard')
             ->with('success', 'Activity status updated successfully.');
     }
+
 }

@@ -2,25 +2,17 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class ActivityUpdate extends Model
 {
-    use HasFactory;
-
     protected $fillable = [
         'activity_id',
         'user_id',
         'status',
         'remark',
         'sms_count',
-        'log_sms_count'
-    ];
-
-    protected $casts = [
-        'created_at' => 'datetime',
-        'updated_at' => 'datetime'
+        'log_sms_count',
     ];
 
     public function activity()

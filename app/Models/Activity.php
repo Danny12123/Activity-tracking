@@ -24,6 +24,6 @@ class Activity extends Model
 
     public function latestUpdate()
     {
-        return $this->hasOne(ActivityUpdate::class)->latestOfMany('id');
+        return $this->hasOne(ActivityUpdate::class)->latestOfMany();
     }
 }

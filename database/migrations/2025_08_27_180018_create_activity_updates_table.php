@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('activity_id')->constrained('activities')->onDelete('cascade');
             $table->foreignId('user_id')->constrained()->onDelete('cascade');
-            $table->enum('status', ['done', 'pending'])->default('pending');
+            $table->string('status')->default('pending');
             $table->text('remark')->nullable();
             $table->integer('sms_count')->nullable();
             $table->integer('log_sms_count')->nullable();
